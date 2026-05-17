@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>醫院監控中心</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: "Microsoft JhengHei", sans-serif;
+            transition: background-color 0.8s ease;
+            color: white;
+            text-align: center;
+            background-color: #2c3e50; 
+        }
+        .status-normal { background-color: #27ae60; }
+        .status-alarm { 
+            background-color: #c0392b; 
+            animation: flash 0.5s infinite alternate;
+        }
+        @keyframes flash {
+            from { background-color: #c0392b; }
+            to { background-color: #ff0000; }
+        }
+        h1 { font-size: 4rem; margin-bottom: 10px; }
+        p { font-size: 1.5rem; opacity: 0.9; }
+        
+        #link-btn {
+            display: none;
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            color: #c0392b;
+            background-color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .debug-info { 
+            position: fixed; bottom: 10px; font-family: monospace; 
+            font-size: 12px; opacity: 0.5; width: 100%;
+        }
+    </style>
+</head>
+<body id="bg">
+    <div>
+        <h1 id="status-text">系統啟動中...</h1>
+        <p id="detail-text">正在讀取 Firebase 資料...</p>
+        <a id="link-btn" target="_blank">進入 3D 醫護救援引導系統</a>
+    </div>
+    
+    <div class="debug-info" id="debug">Raw Data: Waiting...</div>
+
+    <script>
+        const dbUrl = "https://hospitalmonitor-fb147-default-rtdb.asia-southeast1.firebasedatabase.app/fire_location.json";
+        const medicalUrl = "https://sam627745.github.io/my_unity_game/";
+
+        async function updateMonitor() {
+            const bg = document.getElementById('bg');
+            const statusH1 = document.getElementById('status-text');
+            const detailP = document.getElementById('detail-text');
+            const debugDiv = document.getElementById('debug');
+            const linkBtn = document.getElementById('link-btn');
+
+            try {
+                const response = await fetch(dbUrl);
+                if (!response.ok) throw new Error("連線失敗");
+
+                const data = await response.json();
+                debugDiv.innerText = "最後更新: " + new Date().toLocaleTimeString() + " | Raw: " + JSON.stringify(data);
+
+                if (data == 1 || data == 2) {
+                    bg.className = 'status-alarm';
+                    const zone = (data == 1) ? "A 區" : "B 區";
+                    // 這裡改為醫護專用字眼
+                    statusH1.innerText = `🚨 警告：${zone} 發生火源`;
+                    detailP.innerText = `請醫護人員啟動應變程序，引導病患撤離！`;
+                    
+                    linkBtn.style.display = "inline-block";
+                    linkBtn.href = medicalUrl;
+                } else {
+                    bg.className = 'status-normal';
+                    // 這裡改為醫護專用字眼
+                    statusH1.innerText = "✅ 智慧院區監控中";
+                    detailP.innerText = "環境監測數值正常，目前一切平安";
+                    
+                    linkBtn.style.display = "none";
+                }
+            } catch (error) {
+                bg.style.backgroundColor = "#7f8c8d";
+                statusH1.innerText = "❌ 連線異常";
+                debugDiv.innerText = "錯誤: " + error.message;
+            }
+        }
+
+        setInterval(updateMonitor, 1500);
+        updateMonitor();
+    </script>
+</body>
+</html>
