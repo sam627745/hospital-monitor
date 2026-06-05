@@ -54,7 +54,7 @@
     <div>
         <h1 id="status-text">系統啟動中...</h1>
         <p id="detail-text">正在讀取 Firebase 資料...</p>
-        <a id="link-btn" target="_blank">進入 3D 醫護救援引導系統</a>
+        <a id="link-btn" target="_blank">進入 3D 救災動線導覽</a>
     </div>
     
     <div class="debug-info" id="debug">Raw Data: Waiting...</div>
@@ -82,7 +82,7 @@
                     const zone = (data == 1) ? "A 區" : "B 區";
                     // 這裡改為醫護專用字眼
                     statusH1.innerText = `🚨 警告：${zone} 發生火源`;
-                    detailP.innerText = `請醫護人員啟動應變程序，引導病患撤離！`;
+                    detailP.innerText = `請救援人員即刻查閱空間模型，掌握最佳救災與疏散動線！！`;
                     
                     linkBtn.style.display = "inline-block";
                     linkBtn.href = medicalUrl;
